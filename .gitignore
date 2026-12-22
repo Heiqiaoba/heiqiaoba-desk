@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+build/
+target/
+src-tauri/target/
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# local data
+*.sqlite
+*.sqlite-journal
+data/
