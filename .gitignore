@@ -27,3 +27,8 @@ pnpm-debug.log*
 *.sqlite
 *.sqlite-journal
 data/
+
+# SwiftPM build artifacts
+.build/
+.swiftpm/
+*.xcodeproj/
