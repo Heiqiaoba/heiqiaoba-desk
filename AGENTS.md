@@ -27,3 +27,17 @@
 - **验证**：提交前按项目实际脚本跑 typecheck / lint / build / test
 - **命名**：仓库与项目名统一为 `heiqiaoba-desk`
 - **数据**：用户数据仅本地存储，不上传、不写入仓库
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues (`Heiqiaoba/heiqiaoba-desk`). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role triage vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+single-context（一个仓库共用一份根目录的 `GLOSSARY.md`，架构决定放 `docs/adr/`）。See `docs/agents/domain.md`.
