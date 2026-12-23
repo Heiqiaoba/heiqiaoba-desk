@@ -3,14 +3,18 @@ import Combine
 import DeskCore
 import DeskLocalization
 
-/// View model for the popover. Owns UI-only state (custom amount drafts, per-row errors)
-/// and forwards user actions to the core engine. Contains no domain rules.
+/// View model for the popover. Owns UI-only state (custom amount drafts, per-row errors,
+/// the selected reminder, cached notification permission) and forwards user actions to the core engine.
+/// Contains no domain rules.
 final class PanelModel: ObservableObject {
     @Published private(set) var snapshot: DeskSnapshot
     @Published var customAmounts: [UUID: String] = [:]
     @Published private(set) var amountErrors: [UUID: LocalizationKey] = [:]
+    @Published var permission: NotificationPermission = .notDetermined
+    @Published var selectedReminderID: UUID?
 
     private let engine: DeskEngine
+    private var pendingIntents: [NotificationIntent] = []
 
     init(engine: DeskEngine) {
         self.engine = engine
@@ -18,9 +22,22 @@ final class PanelModel: ObservableObject {
     }
 
     /// Called by the shell on every wall-clock tick and whenever the panel opens.
+    /// Newly produced notification intents are queued for the shell to deliver.
     func refresh() {
-        _ = engine.evaluate()
+        let outcome = engine.evaluate()
+        pendingIntents.append(contentsOf: outcome.intents)
         snapshot = engine.snapshot()
+    }
+
+    /// Hands over intents accumulated since the last call.
+    func takePendingIntents() -> [NotificationIntent] {
+        let intents = pendingIntents
+        pendingIntents = []
+        return intents
+    }
+
+    func select(_ reminderID: UUID) {
+        selectedReminderID = reminderID
     }
 
     func drinkCup(_ reminder: ReminderSnapshot) {

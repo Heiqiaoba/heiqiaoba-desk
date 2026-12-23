@@ -14,6 +14,10 @@ struct PanelView: View {
             Text(DeskLocalization.string(.panelTitle, language: language))
                 .font(.headline)
 
+            if model.permission == .denied {
+                permissionGuidance
+            }
+
             Text(DeskLocalization.string(.remindersSectionTitle, language: language))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -27,13 +31,30 @@ struct PanelView: View {
         .padding(16)
         .frame(width: 340, alignment: .leading)
     }
+
+    private var permissionGuidance: some View {
+        HStack(alignment: .top, spacing: 6) {
+            Image(systemName: "bell.slash.fill")
+                .foregroundStyle(.orange)
+            Text(DeskLocalization.string(.permissionGuidance, language: language))
+                .font(.caption)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.orange.opacity(0.12)))
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("notification-permission-guidance")
+    }
 }
 
-/// One reminder in the list plus, when it is due and pending, its action area.
+/// One reminder in the list plus, when it is due and pending or selected, its action area.
 private struct ReminderRow: View {
     let reminder: ReminderSnapshot
     let language: AppLanguage
     @ObservedObject var model: PanelModel
+
+    private var isSelected: Bool { model.selectedReminderID == reminder.id }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -46,16 +67,24 @@ private struct ReminderRow: View {
                     .foregroundStyle(reminder.isDue ? .orange : .secondary)
             }
 
-            if reminder.isDue && !reminder.isPaused {
+            if shouldShowActions {
                 actionArea
             }
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 8).fill(isSelected ? Color.accentColor.opacity(0.16) : Color.secondary.opacity(0.08)))
+        .contentShape(RoundedRectangle(cornerRadius: 8))
+        .onTapGesture { model.select(reminder.id) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("reminder-row-\(reminder.name)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// Due items always show their actions; clicking a notification also highlights and reveals the actions for its reminder.
+    private var shouldShowActions: Bool {
+        !reminder.isPaused && (reminder.isDue || isSelected)
     }
 
     @ViewBuilder private var actionArea: some View {
