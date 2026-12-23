@@ -6,7 +6,7 @@ macOS 菜单栏常驻小工具：可自定义的定时提醒（默认喝水、�
 
 ## 状态
 
-v1 进行中：已完成首张工单（菜单栏应用骨架、预设提醒项与倒计时、本地 JSON 存储）。其余工单见 GitHub Issues。
+v1 进行中：已完成工单 [#2](https://github.com/Heiqiaoba/heiqiaoba-desk/issues/2)（菜单栏骨架、预设提醒项与倒计时、本地 JSON 存储）与 [#3](https://github.com/Heiqiaoba/heiqiaoba-desk/issues/3)（到点评估、完成一次/喝了一杯与自定义毫升数、稍后提醒、完成事件持久化）。其余工单见 GitHub Issues。
 
 ## 技术方向
 

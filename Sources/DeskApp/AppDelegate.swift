@@ -10,6 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var popover: NSPopover!
     private var engine: DeskEngine!
+    private var panelModel: PanelModel!
     private var hostingController: PanelHostingController!
     private var refreshTimer: Timer?
     private var globalClickMonitor: Any?
@@ -36,7 +37,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.action = #selector(togglePopover(_:))
         }
 
-        hostingController = PanelHostingController(engine: engine)
+        panelModel = PanelModel(engine: engine)
+        hostingController = PanelHostingController(model: panelModel)
         popover = NSPopover()
         popover.behavior = .transient
         popover.animates = true
@@ -50,6 +52,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         RunLoop.main.add(timer, forMode: .common)
         refreshTimer = timer
+
+        // Evaluating on wake/activate recovers cycles that elapsed while asleep; missed cycles are never replayed.
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(reevaluate), name: NSWorkspace.didWakeNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(reevaluate), name: NSApplication.didBecomeActiveNotification, object: nil)
 
         // Backup for closing on outside clicks when the status item is not the key window.
         globalClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
@@ -76,6 +82,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let snapshot = engine.snapshot()
         button.toolTip = DeskLocalization.string(.statusBarLabel, language: snapshot.language)
         button.setAccessibilityLabel(DeskLocalization.string(.statusBarLabel, language: snapshot.language))
+    }
+
+    @objc private func reevaluate() {
+        tick()
     }
 
     @objc private func togglePopover(_ sender: Any?) {

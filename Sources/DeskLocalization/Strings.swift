@@ -9,6 +9,12 @@ public enum LocalizationKey: String, CaseIterable, Hashable, Sendable {
     case remainingLabelFormat
     case dueNow
     case remindersSectionTitle
+    case actionDrinkCup
+    case actionComplete
+    case actionSnooze
+    case customAmountPlaceholder
+    case actionLogCustom
+    case errorInvalidWaterAmount
 }
 
 public enum DeskLocalization {
@@ -19,6 +25,12 @@ public enum DeskLocalization {
             .remainingLabelFormat: "还有 {time}",
             .dueNow: "到点了",
             .remindersSectionTitle: "提醒",
+            .actionDrinkCup: "喝了一杯（250ml）",
+            .actionComplete: "完成一次",
+            .actionSnooze: "稍后提醒（5 分钟）",
+            .customAmountPlaceholder: "自定义毫升数",
+            .actionLogCustom: "记录",
+            .errorInvalidWaterAmount: "请输入正整数毫升数",
         ],
         .en: [
             .panelTitle: "HeiQiaoBa",
@@ -26,6 +38,12 @@ public enum DeskLocalization {
             .remainingLabelFormat: "{time} left",
             .dueNow: "Due now",
             .remindersSectionTitle: "Reminders",
+            .actionDrinkCup: "Drank a cup (250ml)",
+            .actionComplete: "Done",
+            .actionSnooze: "Snooze 5 min",
+            .customAmountPlaceholder: "Custom ml",
+            .actionLogCustom: "Log",
+            .errorInvalidWaterAmount: "Enter a whole number of milliliters",
         ],
     ]
 
