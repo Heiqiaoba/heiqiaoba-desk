@@ -104,6 +104,16 @@ public enum ActionRejection: Equatable, Sendable {
     case reminderNotFound
     case invalidWaterAmount
     case snoozeRequiresDue
+    case invalidName
+    case invalidMessage
+    case invalidInterval
+}
+
+/// New interval supplied when editing a reminder. `.unchanged` leaves both the interval and the countdown alone.
+public enum IntervalInput: Equatable, Sendable {
+    case unchanged
+    case minutes(Int)
+    case custom(String)
 }
 
 /// Why a notification should be delivered. Delivery is the app shell's job.
@@ -123,10 +133,13 @@ public struct NotificationIntent: Equatable, Sendable {
 public struct ActionOutcome: Equatable, Sendable {
     public var rejection: ActionRejection?
     public var intents: [NotificationIntent]
+    /// Set only by `addReminder` when the reminder was created.
+    public var createdReminderID: UUID?
 
-    public init(rejection: ActionRejection? = nil, intents: [NotificationIntent] = []) {
+    public init(rejection: ActionRejection? = nil, intents: [NotificationIntent] = [], createdReminderID: UUID? = nil) {
         self.rejection = rejection
         self.intents = intents
+        self.createdReminderID = createdReminderID
     }
 }
 
@@ -267,6 +280,112 @@ public final class DeskEngine {
         return ActionOutcome(rejection: nil)
     }
 
+    // MARK: - Pause and resume
+
+    /// Pause a reminder: it stays silent until explicitly resumed; pause always wins over a pending snooze.
+    @discardableResult
+    public func pause(reminderID: UUID) -> ActionOutcome {
+        guard let index = document.reminders.firstIndex(where: { $0.id == reminderID }) else {
+            return ActionOutcome(rejection: .reminderNotFound)
+        }
+        document.reminders[index].isPaused = true
+        persist()
+        return ActionOutcome()
+    }
+
+    /// Resume a paused reminder: keep its interval, discard any remaining time or snooze, restart a full interval from now.
+    /// Resuming a reminder that is already active changes nothing (it does not reset its countdown).
+    @discardableResult
+    public func resume(reminderID: UUID) -> ActionOutcome {
+        guard let index = document.reminders.firstIndex(where: { $0.id == reminderID }) else {
+            return ActionOutcome(rejection: .reminderNotFound)
+        }
+        guard document.reminders[index].isPaused else {
+            return ActionOutcome()
+        }
+        let now = clock.now
+        document.reminders[index].isPaused = false
+        document.reminders[index].nextDueAt = now.addingTimeInterval(TimeInterval(document.reminders[index].intervalMinutes * 60))
+        document.reminders[index].announcedDueAt = nil
+        persist()
+        return ActionOutcome()
+    }
+
+    // MARK: - Management
+
+    /// Create a reminder. A new reminder defaults to not recording water; it is active and counts a full interval from now.
+    @discardableResult
+    public func addReminder(name: String, message: String, intervalMinutes: Int, recordsWater: Bool = false) -> ActionOutcome {
+        guard let cleanName = DeskEngine.nonBlank(name) else { return ActionOutcome(rejection: .invalidName) }
+        guard let cleanMessage = DeskEngine.nonBlank(message) else { return ActionOutcome(rejection: .invalidMessage) }
+        guard DeskEngine.isValidInterval(intervalMinutes) else { return ActionOutcome(rejection: .invalidInterval) }
+        let now = clock.now
+        let reminder = Reminder(
+            name: cleanName,
+            message: cleanMessage,
+            intervalMinutes: intervalMinutes,
+            recordsWater: recordsWater,
+            isPaused: false,
+            nextDueAt: now.addingTimeInterval(TimeInterval(intervalMinutes * 60)),
+            announcedDueAt: nil
+        )
+        document.reminders.append(reminder)
+        persist()
+        return ActionOutcome(createdReminderID: reminder.id)
+    }
+
+    /// Edit a reminder. Changing the interval restarts its countdown from now with the new interval;
+    /// editing name, message or the water-recording flag leaves the countdown untouched.
+    /// A changed interval also clears any pending announcement so the fresh countdown is judged afresh.
+    @discardableResult
+    public func updateReminder(reminderID: UUID, name: String, message: String, intervalInput: IntervalInput, recordsWater: Bool) -> ActionOutcome {
+        guard let index = document.reminders.firstIndex(where: { $0.id == reminderID }) else {
+            return ActionOutcome(rejection: .reminderNotFound)
+        }
+        guard let cleanName = DeskEngine.nonBlank(name) else { return ActionOutcome(rejection: .invalidName) }
+        guard let cleanMessage = DeskEngine.nonBlank(message) else { return ActionOutcome(rejection: .invalidMessage) }
+
+        var newIntervalMinutes: Int?
+        switch intervalInput {
+        case .unchanged:
+            newIntervalMinutes = nil
+        case .minutes(let minutes):
+            guard DeskEngine.isValidInterval(minutes) else { return ActionOutcome(rejection: .invalidInterval) }
+            if minutes != document.reminders[index].intervalMinutes {
+                newIntervalMinutes = minutes
+            }
+        case .custom(let raw):
+            guard let minutes = DeskEngine.parsePositiveWholeNumber(raw) else { return ActionOutcome(rejection: .invalidInterval) }
+            guard DeskEngine.isValidInterval(minutes) else { return ActionOutcome(rejection: .invalidInterval) }
+            if minutes != document.reminders[index].intervalMinutes {
+                newIntervalMinutes = minutes
+            }
+        }
+
+        document.reminders[index].name = cleanName
+        document.reminders[index].message = cleanMessage
+        document.reminders[index].recordsWater = recordsWater
+        if let newIntervalMinutes {
+            let now = clock.now
+            document.reminders[index].intervalMinutes = newIntervalMinutes
+            document.reminders[index].nextDueAt = now.addingTimeInterval(TimeInterval(newIntervalMinutes * 60))
+            document.reminders[index].announcedDueAt = nil
+        }
+        persist()
+        return ActionOutcome()
+    }
+
+    /// Delete a reminder: it disappears and stops nudging; its past completion events are kept forever.
+    @discardableResult
+    public func deleteReminder(reminderID: UUID) -> ActionOutcome {
+        guard let index = document.reminders.firstIndex(where: { $0.id == reminderID }) else {
+            return ActionOutcome(rejection: .reminderNotFound)
+        }
+        document.reminders.remove(at: index)
+        persist()
+        return ActionOutcome()
+    }
+
     // MARK: - Read model
 
     public func snapshot() -> DeskSnapshot {
@@ -279,7 +398,7 @@ public final class DeskEngine {
                 intervalMinutes: reminder.intervalMinutes,
                 recordsWater: reminder.recordsWater,
                 isPaused: reminder.isPaused,
-                isDue: now >= reminder.nextDueAt,
+                isDue: !reminder.isPaused && now >= reminder.nextDueAt,
                 remainingSeconds: max(0, Int(reminder.nextDueAt.timeIntervalSince(now).rounded(.up)))
             )
         }
@@ -298,5 +417,21 @@ public final class DeskEngine {
         guard !trimmed.isEmpty, trimmed.count <= 9, trimmed.allSatisfy({ $0.isASCII && $0.isNumber }) else { return nil }
         guard let value = Int(trimmed), value > 0 else { return nil }
         return value
+    }
+
+    /// Reminder intervals are positive whole minutes and a multiple of five.
+    static func isValidInterval(_ minutes: Int) -> Bool {
+        minutes > 0 && minutes % 5 == 0
+    }
+
+    /// Parses free-form interval text: only a positive whole number of minutes that is a multiple of five is accepted.
+    public static func parseIntervalMinutes(_ raw: String) -> Int? {
+        guard let minutes = parsePositiveWholeNumber(raw), isValidInterval(minutes) else { return nil }
+        return minutes
+    }
+
+    static func nonBlank(_ raw: String) -> String? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
     }
 }
