@@ -16,6 +16,31 @@ public enum LocalizationKey: String, CaseIterable, Hashable, Sendable {
     case actionLogCustom
     case errorInvalidWaterAmount
     case permissionGuidance
+    case pausedStatus
+    case actionPause
+    case actionResume
+    case manageButton
+    case backButton
+    case manageTitle
+    case addReminderButton
+    case actionEdit
+    case actionDelete
+    case actionSave
+    case actionCancel
+    case fieldName
+    case fieldMessage
+    case fieldMessagePlaceholder
+    case fieldNamePlaceholder
+    case fieldInterval
+    case intervalCustomOption
+    case intervalMinutesFormat
+    case fieldRecordsWater
+    case editorAddTitle
+    case editorEditTitle
+    case deleteConfirmFormat
+    case errorNameRequired
+    case errorMessageRequired
+    case errorInvalidInterval
 }
 
 public enum DeskLocalization {
@@ -33,6 +58,31 @@ public enum DeskLocalization {
             .actionLogCustom: "记录",
             .errorInvalidWaterAmount: "请输入正整数毫升数",
             .permissionGuidance: "系统通知已关闭，无法弹出提醒。请到「系统设置 › 通知」中为黑巧吧开启通知；倒计时仍会在此显示。",
+            .pausedStatus: "已暂停",
+            .actionPause: "暂停",
+            .actionResume: "恢复",
+            .manageButton: "管理提醒",
+            .backButton: "返回",
+            .manageTitle: "管理提醒",
+            .addReminderButton: "新增提醒",
+            .actionEdit: "编辑",
+            .actionDelete: "删除",
+            .actionSave: "保存",
+            .actionCancel: "取消",
+            .fieldName: "名称",
+            .fieldMessage: "提醒文案",
+            .fieldMessagePlaceholder: "到点通知里显示的文字",
+            .fieldNamePlaceholder: "例如：喝水",
+            .fieldInterval: "提醒间隔",
+            .intervalCustomOption: "自定义",
+            .intervalMinutesFormat: "{minutes} 分钟",
+            .fieldRecordsWater: "记录饮水量",
+            .editorAddTitle: "新增提醒",
+            .editorEditTitle: "编辑提醒",
+            .deleteConfirmFormat: "删除「{name}」？",
+            .errorNameRequired: "请输入名称",
+            .errorMessageRequired: "请输入提醒文案",
+            .errorInvalidInterval: "间隔必须是 5 分钟的正整数倍",
         ],
         .en: [
             .panelTitle: "HeiQiaoBa",
@@ -47,6 +97,31 @@ public enum DeskLocalization {
             .actionLogCustom: "Log",
             .errorInvalidWaterAmount: "Enter a whole number of milliliters",
             .permissionGuidance: "Notifications are off, so reminders can't pop up. Turn on notifications for HeiQiaoBa Desk in System Settings › Notifications; countdowns still appear here.",
+            .pausedStatus: "Paused",
+            .actionPause: "Pause",
+            .actionResume: "Resume",
+            .manageButton: "Manage reminders",
+            .backButton: "Back",
+            .manageTitle: "Manage reminders",
+            .addReminderButton: "Add reminder",
+            .actionEdit: "Edit",
+            .actionDelete: "Delete",
+            .actionSave: "Save",
+            .actionCancel: "Cancel",
+            .fieldName: "Name",
+            .fieldMessage: "Message",
+            .fieldMessagePlaceholder: "Text shown in the due notification",
+            .fieldNamePlaceholder: "e.g. Drink water",
+            .fieldInterval: "Interval",
+            .intervalCustomOption: "Custom",
+            .intervalMinutesFormat: "{minutes} min",
+            .fieldRecordsWater: "Track water intake",
+            .editorAddTitle: "Add reminder",
+            .editorEditTitle: "Edit reminder",
+            .deleteConfirmFormat: "Delete “{name}”?",
+            .errorNameRequired: "Enter a name",
+            .errorMessageRequired: "Enter a message",
+            .errorInvalidInterval: "Interval must be a positive multiple of 5 minutes",
         ],
     ]
 
