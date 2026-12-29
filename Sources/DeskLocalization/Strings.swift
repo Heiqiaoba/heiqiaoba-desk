@@ -15,6 +15,7 @@ public enum LocalizationKey: String, CaseIterable, Hashable, Sendable {
     case customAmountPlaceholder
     case actionLogCustom
     case errorInvalidWaterAmount
+    case permissionGuidance
 }
 
 public enum DeskLocalization {
@@ -31,6 +32,7 @@ public enum DeskLocalization {
             .customAmountPlaceholder: "自定义毫升数",
             .actionLogCustom: "记录",
             .errorInvalidWaterAmount: "请输入正整数毫升数",
+            .permissionGuidance: "系统通知已关闭，无法弹出提醒。请到「系统设置 › 通知」中为黑巧吧开启通知；倒计时仍会在此显示。",
         ],
         .en: [
             .panelTitle: "HeiQiaoBa",
@@ -44,6 +46,7 @@ public enum DeskLocalization {
             .customAmountPlaceholder: "Custom ml",
             .actionLogCustom: "Log",
             .errorInvalidWaterAmount: "Enter a whole number of milliliters",
+            .permissionGuidance: "Notifications are off, so reminders can't pop up. Turn on notifications for HeiQiaoBa Desk in System Settings › Notifications; countdowns still appear here.",
         ],
     ]
 
